@@ -235,7 +235,9 @@ export function VideoPlayer({ title, poster, video, exercises }: Props) {
                 key={line.language}
                 lang={line.language} // tells screen readers and fonts which language it is
                 className={`whitespace-pre-line rounded bg-black/75 px-2 font-medium leading-snug ${
-                  isFullscreen ? "text-[clamp(1rem,2.8vw,2.75rem)]" : "text-sm sm:text-xl"
+                  lines.length > 1
+                    ? "text-[clamp(0.8125rem,2.1cqw,2.25rem)]"
+                    : "text-[clamp(0.875rem,2.8cqw,2.75rem)]"
                 }`}
               >
                 {line.text}

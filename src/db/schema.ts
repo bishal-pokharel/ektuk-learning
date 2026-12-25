@@ -53,6 +53,7 @@ export const users = pgTable(
     name: text("name").notNull(),
     email: text("email").unique(),
     phone: text("phone").unique(),
+    passwordHash: text("password_hash"), // never the password itself. Empty = can't log in yet
     role: userRole("role").notNull().default("teacher"),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -180,5 +181,36 @@ export const questions = pgTable(
   (t) => [
     unique("one_question_per_position").on(t.exerciseId, t.position),
     check("up_to_10_questions", sql`${t.position} between 1 and 10`),
+  ],
+);
+
+// ---------- 9. Sessions: one row for each browser where someone is logged in ----------
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    tokenHash: text("token_hash").primaryKey(), // the real token is only in the browser's cookie
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+// ---------- 10. Login attempts: used to stop people who guess passwords ----------
+
+export const loginAttempts = pgTable(
+  "login_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    accountHash: text("account_hash").notNull(), // which email or phone was typed
+    ipHash: text("ip_hash").notNull(), // which internet connection it came from
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("login_attempts_account_idx").on(t.accountHash, t.createdAt),
+    index("login_attempts_ip_idx").on(t.ipHash, t.createdAt),
   ],
 );

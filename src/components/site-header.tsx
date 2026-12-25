@@ -5,6 +5,7 @@ const links = [
   { href: "/#stories", label: "Stories" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#schools", label: "For schools" },
+  { href: "/login", label: "Log in" },
 ];
 
 export function SiteHeader() {
