@@ -27,3 +27,15 @@ export function rolesToGive(user: User): ("teacher" | "lead_teacher")[] {
 export function canSeeLessons(user: User, schoolId: string) {
   return user.role === "admin" || user.schoolId === schoolId;
 }
+
+// Can change, publish or delete this chapter. The EkTuk admin makes EkTuk Stories, and never
+// touches a school's lessons. A lead teacher may change every lesson of the school, so the
+// lessons of a teacher who left are not stuck. A teacher may change only their own.
+export function canEditChapter(
+  user: User,
+  chapter: { schoolId: string | null; createdBy: string | null },
+) {
+  if (user.role === "admin") return chapter.schoolId === null;
+  if (!user.schoolId || chapter.schoolId !== user.schoolId) return false;
+  return user.role === "lead_teacher" || chapter.createdBy === user.id;
+}

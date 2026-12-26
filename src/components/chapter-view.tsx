@@ -46,18 +46,23 @@ export function ChapterView({ chapter, kind, basePath, path }: Props) {
             }))}
           />
         ) : (
-          <div className="self-start overflow-hidden rounded-lg bg-navy text-white">
+          <div
+            className={`self-start overflow-hidden rounded-lg ${kind === "story" ? "bg-navy text-white" : ""}`}
+          >
             <Cover
               path={chapter.coverPath}
               text={chapter.subject ?? chapter.theme}
               priority
               rounded={false}
             />
-            <p className="px-5 py-3">
-              {chapter.exercises.length > 0
-                ? "The video is coming soon. You can already do the exercises."
-                : "The video is coming soon."}
-            </p>
+            {/* A teacher may make a lesson without a video, so only stories promise one. */}
+            {kind === "story" && (
+              <p className="px-5 py-3">
+                {chapter.exercises.length > 0
+                  ? "The video is coming soon. You can already do the exercises."
+                  : "The video is coming soon."}
+              </p>
+            )}
           </div>
         )}
 
@@ -73,7 +78,8 @@ export function ChapterView({ chapter, kind, basePath, path }: Props) {
           {chapter.description && (
             <section>
               <h2 className="font-heading text-2xl font-bold">About this {kind}</h2>
-              <p className="mt-2 text-lg">{chapter.description}</p>
+              {/* whitespace-pre-line keeps the empty lines that the teacher typed. */}
+              <p className="mt-2 whitespace-pre-line text-lg wrap-anywhere">{chapter.description}</p>
             </section>
           )}
 
@@ -109,7 +115,33 @@ export function ChapterView({ chapter, kind, basePath, path }: Props) {
           {chapter.talkAbout && (
             <section className="rounded-lg bg-mist p-6">
               <h2 className="font-heading text-2xl font-bold">Talk about it</h2>
-              <p className="mt-2 text-lg">{chapter.talkAbout}</p>
+              <p className="mt-2 whitespace-pre-line text-lg wrap-anywhere">{chapter.talkAbout}</p>
+            </section>
+          )}
+
+          {chapter.links.length > 0 && (
+            <section>
+              <h2 className="font-heading text-2xl font-bold">Read and watch more</h2>
+              <ul className="mt-2 border-t border-slate-200">
+                {chapter.links.map((link) => (
+                  <li key={link.url} className="border-b border-slate-200 py-3">
+                    {/* noopener: the other site can't control our page.
+                        noreferrer: it isn't told which lesson the student came from. */}
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-lg font-bold text-brand underline wrap-anywhere"
+                    >
+                      {link.title}
+                    </a>
+                    {/* The real site name, so nobody is surprised where the link goes. */}
+                    <p className="text-slate-600 wrap-anywhere">
+                      {new URL(link.url).hostname.replace(/^www\./, "")}, opens in a new tab
+                    </p>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
         </div>

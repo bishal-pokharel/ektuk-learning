@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { canManageSchool } from "@/auth/permissions";
@@ -22,7 +22,11 @@ export async function getSchools() {
       studentCount: schools.studentCount,
       // $count asks a small question inside the big one: how many rows belong to this school?
       teacherCount: db.$count(users, and(eq(users.schoolId, schools.id), eq(users.isActive, true))),
-      lessonCount: db.$count(chapters, eq(chapters.schoolId, schools.id)),
+      // lessonCount: db.$count(chapters, eq(chapters.schoolId, schools.id), isNull(chapters, deletedAt)),
+      lessonCount: db.$count(
+        chapters,
+        and(eq(chapters.schoolId, schools.id), isNull(chapters.deletedAt)),
+      ),
     })
     .from(schools)
     .orderBy(asc(schools.name));

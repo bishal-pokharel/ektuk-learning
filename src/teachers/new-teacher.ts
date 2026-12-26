@@ -20,7 +20,7 @@ export const newTeacher = z.object({
 export function readTyped(formData: FormData) {
   const typed: Record<string, string> = {};
   for (const [name, value] of formData) {
-    if (typeof value === "string" && !name.startsWith("$")) typed[name] = value.slice(0, 300);
+    if (typeof value === "string" && !name.startsWith("$")) typed[name] = value.slice(0, 5000);
   }
   return typed;
 }

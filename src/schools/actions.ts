@@ -16,8 +16,8 @@ import { district, emisCode, schoolInformation, schoolName } from "./information
 // A school's page will be ektuk-learning.com/abc-school, so a school can't take the name
 // of one of our own pages.
 const OUR_PAGES = [
-  "admin", "api", "about", "contact", "covers", "dashboard", "help", "login", "logout",
-  "schools", "set-password", "settings", "stories", "videos", "logos"
+  "admin", "api", "about", "contact", "covers", "dashboard", "help", "login", "logos", "logout",
+  "preview", "schools", "set-password", "settings", "stories", "videos",
 ];
 
 const newSchool = newTeacher.extend({

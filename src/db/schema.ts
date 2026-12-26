@@ -100,6 +100,11 @@ export const chapters = pgTable(
     talkAbout: text("talk_about"), // a question to discuss in class or at home
     status: chapterStatus("status").notNull().default("draft"),
     shareCode: text("share_code").unique(), // opens only this chapter
+    // Related pages: a YouTube video, a book, E-Pustakalaya. Saved as a list in one box.
+    links: jsonb("links").$type<{ title: string; url: string }[]>().notNull().default([]),
+    // Goes up by 1 with every save. It shows if two people edit the same chapter together.
+    version: integer("version").notNull().default(1),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }), // set = in the trash
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()

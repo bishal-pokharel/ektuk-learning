@@ -32,7 +32,7 @@ export async function getLessons(slug: string) {
     .where(publishedLessonsOf(school.id))
     .groupBy(chapters.id)
     .orderBy(asc(chapters.grade), asc(chapters.subject), asc(chapters.createdAt))
-    .limit(500);
+    .limit(1000);
 }
 
 export async function getLesson(slug: string, lessonId: string) {

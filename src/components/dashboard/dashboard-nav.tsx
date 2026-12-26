@@ -12,9 +12,10 @@ export function DashboardNav({ links }: Props) {
   return (
     <nav aria-label="Dashboard" className="-mx-3 flex w-full">
       {links.map(({ href, label }) => {
-        // /dashboard/schools/123 still belongs to "Schools". But every page starts with
-        // /dashboard, so that one must match exactly.
-        const isInside = href !== "/dashboard" && path.startsWith(`${href}/`);
+        // /dashboard/schools/123 still belongs to "Schools". The Lessons page is /dashboard
+        // itself, and every page starts with that, so for Lessons we look for /dashboard/lessons/.
+        const start = href === "/dashboard" ? "/dashboard/lessons" : href;
+        const isInside = path.startsWith(`${start}/`);
         const isCurrent = path === href || isInside;
         return (
           <Link

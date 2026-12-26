@@ -82,6 +82,8 @@ export async function readChapter(id: string, rule: SQL | undefined) {
       coverPath: chapters.coverPath,
       learningPoints: chapters.learningPoints,
       talkAbout: chapters.talkAbout,
+      links: chapters.links,
+      status: chapters.status,
     })
     .from(chapters)
     .where(and(eq(chapters.id, id), rule));
@@ -184,6 +186,6 @@ function isUuid(value: string) {
 }
 
 // In a database search, % and _ mean "anything". This makes them normal letters again.
-function escapeLike(value: string) {
+export function escapeLike(value: string) {
   return value.replace(/[\\%_]/g, "\\$&");
 }
