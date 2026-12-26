@@ -22,6 +22,34 @@
       "when": 1798201353475,
       "tag": "0002_first_captain_universe",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798212866278,
+      "tag": "0003_nappy_dorian_gray",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798235419358,
+      "tag": "0004_hard_slayback",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798244686144,
+      "tag": "0005_peaceful_pyro",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798248144885,
+      "tag": "0006_harsh_fabian_cortez",
+      "breakpoints": true
     }
   ]
 }

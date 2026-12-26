@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Cover, StoryCard } from "@/components/story-card";
 import { getStories, getThemes } from "@/db/queries";
+import { FilterLink } from "@/components/filter-link";
 
 // Ask the database on every visit, so new stories appear straight away.
 export const dynamic = "force-dynamic";
@@ -69,9 +70,9 @@ export default async function HomePage({ searchParams }: Props) {
         <h2 className="font-heading text-3xl font-bold">EkTuk Stories</h2>
 
         <nav aria-label="Themes" className="mt-5 flex flex-wrap gap-2">
-          <ThemeLink label="All" href="/#stories" isCurrent={theme === ""} />
+          <FilterLink label="All" href="/#stories" isCurrent={theme === ""} />
           {themes.map((name) => (
-            <ThemeLink
+            <FilterLink
               key={name}
               label={name}
               // encodeURIComponent makes spaces and symbols safe inside an address.
@@ -144,19 +145,7 @@ export default async function HomePage({ searchParams }: Props) {
   );
 }
 
-function ThemeLink({ label, href, isCurrent }: { label: string; href: string; isCurrent: boolean }) {
-  return (
-    <Link
-      href={href}
-      aria-current={isCurrent ? "true" : undefined}
-      className={`flex min-h-11 items-center rounded-lg border px-4 font-medium ${
-        isCurrent ? "border-navy bg-navy text-white" : "border-slate-300 hover:border-navy"
-      }`}
-    >
-      {label}
-    </Link>
-  );
-}
+
 
 type StepProps = { number: number; title: string; children: React.ReactNode };
 

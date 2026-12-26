@@ -1,15 +1,16 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
-import { users } from "@/db/schema";
+import { passwordLinks, sessions, users } from "@/db/schema";
 import { cleanContact } from "./contact";
 import { clearAttempts, countAttempt } from "./login-limit";
-import { hashPassword, isCorrectPassword } from "./password";
-import { endSession, startSession } from "./session";
+import { hashPassword, isCorrectPassword, MIN_PASSWORD_LENGTH } from "./password";
+import { readPasswordLink } from "./password-link";
+import { endSession, hashToken, startSession } from "./session";
 
 const loginForm = z.object({
   contact: z.string().trim().min(1).max(200),
@@ -62,6 +63,44 @@ export async function logout() {
   // can't show the dashboard to the next person on a shared computer.
   revalidatePath("/", "layout");
   redirect("/login");
+}
+
+// A teacher opened a password link and chose a password.
+export async function choosePassword(
+  token: string,
+  _previous: string | null,
+  formData: FormData,
+): Promise<string | null> {
+  const password = String(formData.get("password") ?? "");
+  if (password.length < MIN_PASSWORD_LENGTH || password.length > 200) {
+    return `Use at least ${MIN_PASSWORD_LENGTH} letters or numbers.`;
+  }
+  if (password !== formData.get("again")) return "The two passwords are not the same.";
+
+  const LINK_ENDED = "This link has ended. Ask for a new one.";
+  if (!(await readPasswordLink(token))) return LINK_ENDED;
+  const passwordHash = await hashPassword(password);
+
+  const userId = await db.transaction(async (tx) => {
+    // Delete the link and use it in one step. If two people open it at the same moment,
+    // only one of them gets the row back.
+    const [link] = await tx
+      .delete(passwordLinks)
+      .where(
+        and(eq(passwordLinks.tokenHash, hashToken(token)), gt(passwordLinks.expiresAt, new Date())),
+      )
+      .returning({ userId: passwordLinks.userId });
+    if (!link) return null;
+
+    await tx.update(users).set({ passwordHash }).where(eq(users.id, link.userId));
+    await tx.delete(sessions).where(eq(sessions.userId, link.userId)); // log out everywhere
+    return link.userId;
+  });
+  if (!userId) return LINK_ENDED;
+
+  await endSession();
+  await startSession(userId, false);
+  redirect("/dashboard");
 }
 
 const fakeHash = hashPassword("nobody has this password");

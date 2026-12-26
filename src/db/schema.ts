@@ -11,6 +11,7 @@ import {
   timestamp,
   unique,
   uuid,
+  customType,
 } from "drizzle-orm/pg-core";
 
 // ---------- Fixed lists: the database refuses any other value ----------
@@ -29,6 +30,8 @@ export const template = pgEnum("template", [
   "label_picture",
   "sort_groups",
 ]);
+// Two random ids together: far too long to guess.
+export const newAccessKey = sql`gen_random_uuid()::text || gen_random_uuid()::text`;
 
 // ---------- 1. Schools ----------
 
@@ -37,10 +40,24 @@ export const schools = pgTable("schools", {
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(), // the link name: ektuk-learning.com/abc-school
   code: text("code").notNull(), // the school code students type once
+  emisCode: text("emis_code").unique(), // the government's number for this school
+  district: text("district"),
+  municipality: text("municipality"),
+  about: text("about"),
+  phone: text("phone"), // shown to students and parents
+  email: text("email"), // shown to students and parents
+  contactName: text("contact_name"), // private: who EkTuk calls
+  contactPhone: text("contact_phone"), // private
+  studentCount: integer("student_count"), // private
+  lowestGrade: integer("lowest_grade"), // private
+  highestGrade: integer("highest_grade"), // private
   storageLimitMb: integer("storage_limit_mb").notNull().default(10240), // 10 GB
   aiLessonLimit: integer("ai_lesson_limit").notNull().default(20), // each month
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+   // A long random key. A browser gets it after a correct code, and shows it on every visit.
+  // The database makes it, so every old and new school has one.
+  accessKey: text("access_key").notNull().default(newAccessKey),
 });
 
 // ---------- 2. Users: EkTuk admin and teachers. Students have no account ----------
@@ -214,3 +231,28 @@ export const loginAttempts = pgTable(
     index("login_attempts_ip_idx").on(t.ipHash, t.createdAt),
   ],
 );
+
+// ---------- 11. Password links: a teacher opens one, once, to choose a password ----------
+
+export const passwordLinks = pgTable("password_links", {
+  // One link for each person. A new link replaces the old one.
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(), // the real token is only in the link
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+// ---------- 12. School logos ----------
+
+// PostgreSQL's type for a file is "bytea". Drizzle has no ready one, so we describe it here.
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+// In its own table, so a list of schools never loads pictures by accident.
+export const schoolLogos = pgTable("school_logos", {
+  schoolId: uuid("school_id")
+    .primaryKey()
+    .references(() => schools.id, { onDelete: "cascade" }),
+  image: bytea("image").notNull(), // always small, always WebP
+  version: text("version").notNull(), // changes with every new picture
+});

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Anek_Devanagari, Mukta } from "next/font/google";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 const mukta = Mukta({
@@ -24,12 +22,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${mukta.variable} ${anek.variable}`}>
-      <body className="flex min-h-screen flex-col bg-white font-sans text-ink">
-        <SiteHeader />
-        {/* flex-1 fills the empty space, so the footer stays at the bottom on short pages. */}
-        <div className="flex-1">{children}</div>
-        <SiteFooter />
-      </body>
+      <body className="flex min-h-screen flex-col bg-white font-sans text-ink">{children}</body>
     </html>
   );
 }

@@ -59,7 +59,7 @@ export function ScorePanel({ correct, total, marksEach, backTo, onTryAgain }: Pr
           href={backTo}
           className="flex min-h-12 items-center rounded-lg border border-white px-5 font-bold"
         >
-          Back to story
+          Back to Excercise
         </Link>
       </div>
     </section>

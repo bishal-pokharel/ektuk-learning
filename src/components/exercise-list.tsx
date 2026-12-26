@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { clearResults, useProgress } from "@/exercises/progress";
 type Props = {
-  storyId: string;
+  // storyId: string;
   exercises: { id: string; title: string; questionCount: number; marksEach: number }[];
+  basePath: string;
 };
 
 // The exercises card beside the video. Finished exercises get a green tick and the best score.
-export function ExerciseList({ storyId, exercises }: Props) {
+export function ExerciseList({ basePath, exercises }: Props) {
   const progress = useProgress();
 
   const doneCount = exercises.filter((exercise) => progress[exercise.id]).length;
@@ -49,7 +50,7 @@ export function ExerciseList({ storyId, exercises }: Props) {
           return (
             <li key={exercise.id} className="border-b border-slate-200 last:border-b-0">
               <Link
-                href={`/stories/${storyId}/exercises/${exercise.id}`}
+                href={`${basePath}/exercises/${exercise.id}`}
                 className="flex min-h-16 items-center gap-4 px-5 py-3 hover:bg-mist"
               >
                 {result ? <DoneTick /> : <NumberCircle value={i + 1} />}

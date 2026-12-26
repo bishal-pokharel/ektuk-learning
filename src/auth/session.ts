@@ -48,6 +48,6 @@ export async function endSession() {
 
 // We store only the fingerprint. If someone copies the database, they still can't log in.
 // A fast hash is fine here: the token is long and random, unlike a password.
-function hashToken(token: string) {
+export function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }

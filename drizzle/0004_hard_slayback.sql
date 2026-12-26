@@ -1,0 +1,1 @@
+ALTER TABLE "schools" ADD COLUMN "access_key" text DEFAULT gen_random_uuid()::text || gen_random_uuid()::text NOT NULL;

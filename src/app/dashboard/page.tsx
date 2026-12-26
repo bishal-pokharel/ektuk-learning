@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
-import { logout } from "@/auth/actions";
+import Link from "next/link";
+import { canManageSchool } from "@/auth/permissions";
 import { requireUser } from "@/auth/user";
-import { getMyChapters } from "@/db/dashboard-queries";
+import { SchoolShare } from "@/components/dashboard/school-share";
+import { getMyChapters, getMySchool } from "@/db/dashboard-queries";
+import { SchoolReady } from "@/components/dashboard/school-ready";
+import { getSchoolInformation } from "@/db/school-queries";
 
 export const metadata: Metadata = { title: "Dashboard | EkTuk", robots: { index: false } };
 
@@ -9,26 +13,21 @@ const ROLE_NAMES = { admin: "EkTuk admin", lead_teacher: "Lead teacher", teacher
 
 export default async function DashboardPage() {
   const user = await requireUser(); // always the first line: no login, no page
-  const chapters = await getMyChapters();
+  const [chapters, school] = await Promise.all([getMyChapters(), getMySchool()]);
+  const isLead = user.role === "lead_teacher" && school !== null;
+  const information = isLead ? await getSchoolInformation(school.id) : null;
+  const basePath = school ? `/${school.slug}/lessons` : "/stories";
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-10">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-4xl font-bold">Hello, {user.name}</h1>
-          <p className="mt-1 text-lg text-slate-600">
-            {ROLE_NAMES[user.role]}
-            {user.schoolName && `, ${user.schoolName}`}
-          </p>
-        </div>
-        {/* A form, not a link. The browser may open links early to save time,
-            and that would log the teacher out by accident. */}
-        <form action={logout}>
-          <button type="submit" className="min-h-11 rounded-lg border border-slate-400 px-5 font-bold">
-            Log out
-          </button>
-        </form>
-      </div>
+    <>
+      <h1 className="font-heading text-4xl font-bold">Hello, {user.name}</h1>
+      <p className="mt-1 text-lg text-slate-600">
+        {ROLE_NAMES[user.role]}
+        {user.schoolName && `, ${user.schoolName}`}
+      </p>
+
+      {school && <SchoolShare {...school} canChangeCode={canManageSchool(user, school.id)} />}
+      {information && <SchoolReady school={information} showLink />}
 
       <h2 className="mt-10 font-heading text-2xl font-bold">
         {user.schoolId ? "Your school's lessons" : "EkTuk Stories"}
@@ -43,7 +42,16 @@ export default async function DashboardPage() {
               className="flex items-center justify-between gap-4 border-b border-slate-200 py-4"
             >
               <div>
-                <p className="text-lg font-bold">{chapter.title}</p>
+                <p className="text-lg font-bold">
+                  {/* A draft has no page yet, so only published ones are links. */}
+                  {chapter.status === "published" ? (
+                    <Link href={`${basePath}/${chapter.id}`} className="text-brand underline">
+                      {chapter.title}
+                    </Link>
+                  ) : (
+                    chapter.title
+                  )}
+                </p>
                 <p className="text-slate-600">
                   {chapter.grade ? `Grade ${chapter.grade}, ${chapter.subject}` : chapter.theme}
                 </p>
@@ -55,6 +63,6 @@ export default async function DashboardPage() {
           ))}
         </ul>
       )}
-    </main>
+    </>
   );
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExercisePlayer } from "@/components/exercises/exercise-player";
+import { ExerciseView } from "@/components/exercises/exercise-view";
 import { getExercise } from "@/db/queries";
 
 // Both values come from the web address: /stories/[id]/exercises/[exerciseId]
@@ -21,21 +20,5 @@ export default async function ExercisePage({ params }: Props) {
   // Wrong address, private lesson, or an exercise with no questions yet.
   if (!exercise || exercise.questions.length === 0) notFound();
 
-  const backTo = `/stories/${id}`;
-
-  return (
-    <main className="mx-auto max-w-3xl px-6 py-8">
-      <Link href={backTo} className="text-brand underline">
-        {exercise.storyTitle}
-      </Link>
-      <h1 className="mb-6 mt-2 font-heading text-3xl font-bold">{exercise.title}</h1>
-
-      <ExercisePlayer
-        template={exercise.template}
-        contents={exercise.questions}
-        marksEach={exercise.marksEach}
-        backTo={backTo}
-      />
-    </main>
-  );
+  return <ExerciseView exercise={exercise} backTo={`/stories/${id}`} />;
 }

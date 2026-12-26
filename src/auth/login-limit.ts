@@ -7,15 +7,22 @@ import { loginAttempts } from "@/db/schema";
 
 const WINDOW = 15 * 60 * 1000; // we count the last 15 minutes
 
-const LIMITS = {
+// How many wrong tries are allowed. A whole school often shares one internet connection (one IP).
+const LOGIN_LIMITS = {
   sameAccountSamePlace: 5, // one person guessing one teacher's password
   sameAccount: 50, // many computers guessing one teacher's password
-  samePlace: 100, // one computer trying many accounts. High, because a whole school shares one IP
+  samePlace: 100, // one computer trying many accounts
+};
+// For school codes. Higher, because a full class can write the code at the same moment.
+export const SCHOOL_CODE_LIMITS = {
+  sameAccountSamePlace: 60,
+  sameAccount: 500,
+  samePlace: 100,
 };
 
 // Writes down this try, then says if it is allowed.
 // We write BEFORE counting, so 100 tries at the same moment can't all slip through.
-export async function countAttempt(account: string) {
+export async function countAttempt(account: string, limits = LOGIN_LIMITS) {
   const accountHash = fingerprint(account);
   const ipHash = fingerprint(await readIp());
   const since = new Date(Date.now() - WINDOW);
@@ -35,9 +42,9 @@ export async function countAttempt(account: string) {
   ]);
 
   return (
-    both <= LIMITS.sameAccountSamePlace &&
-    byAccount <= LIMITS.sameAccount &&
-    byPlace <= LIMITS.samePlace
+    both <= limits.sameAccountSamePlace &&
+    byAccount <= limits.sameAccount &&
+    byPlace <= limits.samePlace
   );
 }
 

@@ -6,26 +6,32 @@ type Props = {
     id: string;
     title: string;
     description: string | null;
-    theme: string | null;
+    theme?: string | null; // EkTuk Stories
+    subject?: string | null; // school lessons
     coverPath: string | null;
     exerciseCount: number;
   };
+  // A school lesson uses the same card, with its own address and small text.
+  href?: string;
+  label?: string | null;
 };
 
-// One story in a list. Used on the home page and under "More stories".
-export function StoryCard({ story }: Props) {
+// One story or lesson in a list.
+export function StoryCard({ story, href = `/stories/${story.id}`, label = story.theme }: Props) {
+  const exerciseWord = story.exerciseCount === 1 ? "exercise" : "exercises";
+
   return (
     // "group" lets the title change colour when any part of the card is hovered.
     <article className="group relative flex flex-col">
-      <Cover path={story.coverPath} />
+      <Cover path={story.coverPath} text={story.subject ?? story.theme} />
       <p className="mt-3 text-slate-600">
-        {story.theme}
-        {story.exerciseCount > 0 && `, ${story.exerciseCount} exercises`}
+        {label}
+        {story.exerciseCount > 0 && `, ${story.exerciseCount} ${exerciseWord}`}
       </p>
       <h3 className="mt-0.5 text-xl font-bold leading-snug group-hover:text-brand">
         {/* The ::after layer covers the whole card, so a click anywhere opens the story,
             but a screen reader reads only the title as the link. */}
-        <Link href={`/stories/${story.id}`} className="after:absolute after:inset-0">
+        <Link href={href} className="after:absolute after:inset-0">
           {story.title}
         </Link>
       </h3>
@@ -34,12 +40,26 @@ export function StoryCard({ story }: Props) {
   );
 }
 
-type CoverProps = { path: string | null; priority?: boolean; rounded?: boolean };
+type CoverProps = {
+  path: string | null;
+  text?: string | null; // shown when there is no picture, e.g. "Science"
+  priority?: boolean;
+  rounded?: boolean;
+};
 
-// The story picture in a 16:9 frame. Shows a plain colour if there is no picture yet.
-export function Cover({ path, priority = false, rounded = true }: CoverProps) {
+// The picture in a 16:9 frame. Many teachers won't add one, so then it shows the subject.
+export function Cover({ path, text, priority = false, rounded = true }: CoverProps) {
   return (
     <div className={`relative aspect-video overflow-hidden bg-mist ${rounded ? "rounded-lg" : ""}`}>
+      {!path && text && (
+        // aria-hidden: the subject is already written under the picture.
+        <p
+          aria-hidden="true"
+          className="flex h-full items-center justify-center border-b-8 border-lamp px-4 text-center font-heading text-3xl font-bold text-navy"
+        >
+          {text}
+        </p>
+      )}
       {path && (
         <Image
           src={path}
